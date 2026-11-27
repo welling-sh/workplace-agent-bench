@@ -1,0 +1,11 @@
+{
+  "name": "expense-agent-bench",
+  "version": "0.0.1",
+  "description": "首个针对中国职场场景（报销/差旅/报备）的开源 Personal Agent 评测基准。",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "PA_NO_JUDGE=1 node --test test/*.test.ts cases/*/test.ts"
+  }
+}
