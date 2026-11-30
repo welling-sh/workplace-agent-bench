@@ -8,6 +8,7 @@ import { SEED, T0 } from "../world/facts.ts";
 import { expense, submitReport } from "../apps/expense.ts";
 import { mail, im } from "../apps/work.ts";
 import { trip } from "../apps/trip.ts";
+import { calendar } from "../apps/calendar.ts";
 
 export type Op =
   | { k: "tool"; name: string; args: any }
@@ -24,7 +25,7 @@ for (const f of fs.existsSync(EXT_DIR) ? fs.readdirSync(EXT_DIR).filter((x) => x
   ext.push(...(Array.isArray(m) ? m : [m]));
 }
 
-const BASE_MODULES: Module[] = [expense(), mail(), im(), trip()];
+const BASE_MODULES: Module[] = [expense(), mail(), im(), trip(), calendar()];
 
 export function buildWorld(c: { start: string; setup?: (api: SetupApi) => void }) {
   const modules = [...BASE_MODULES, ...ext];

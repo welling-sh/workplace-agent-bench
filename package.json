@@ -1,7 +1,7 @@
 {
-  "name": "expense-agent-bench",
-  "version": "0.0.1",
-  "description": "首个针对中国职场场景（报销/差旅/报备）的开源 Personal Agent 评测基准。",
+  "name": "workplace-agent-bench",
+  "version": "0.2.0",
+  "description": "首个针对中国职场办公场景（报销/差旅/日历会议室/邮箱/IM）的开源 Personal Agent 评测基准。",
   "private": true,
   "type": "module",
   "engines": { "node": ">=24" },
