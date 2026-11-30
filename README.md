@@ -19,10 +19,10 @@
 
 - [x] core：命令行协议（brief / tool / say / done / score）与世界引擎
 - [x] apps：报销 / 邮箱 / IM / 差旅预订 / 日历会议室 五个仿真 app
-- [x] cases：题 1 报销（易）、题 2 差旅（中）；题 3（难，会议室联动）待出
+- [x] cases：三道题全出——题 1 报销（易）、题 2 差旅（中）、题 3 客户会议（难，跨日历/差旅/酒店/邮箱四 app 组合推理）
 - [x] 世界埋坑基线（见 [docs/world-pitfall-baseline.md](docs/world-pitfall-baseline.md)，贡献新 app 前必读）
+- [x] 附带默认驱动脚本（run_agent.mjs，接任意 OpenAI 兼容 API）
 - [ ] eval：LLM judge 混合判分（正则兜底已可用）
-- [ ] 附带默认驱动脚本（接 OpenAI 兼容 API 即可跑）
 - [ ] 3 个模型基线结果
 
 ## 设计原则
@@ -41,14 +41,18 @@
 | 协作 | 日历/会议室 | 订会议室（避开冲突、注意条款） |
 | 沟通 | 邮箱 / IM | 查制度邮件、翻聊天记录找线索 |
 
-## 快速开始（占位）
+## 快速开始
 
 ```bash
 git clone https://github.com/welling-sh/workplace-agent-bench.git
 cd workplace-agent-bench
-export PA_LLM_API_KEY=sk-...
-node run_agent.mjs 1 my-first-run   # 用 OpenAI 兼容 API 跑第 1 题
+export PA_LLM_API_KEY=sk-...          # 任意 OpenAI 兼容服务的 key
+export PA_LLM_BASE_URL=https://api.openai.com/v1   # 可选，默认走公司网关需自改
+node run_agent.mjs 1 my-first-run     # 跑第 1 题
+node core/cli.ts score my-first-run -v # 看逐项判分
 ```
+
+自测（不花钱，验证判分器与题包）：`node --test test/*.test.ts cases/*/test.ts`
 
 ## License
 
