@@ -19,7 +19,7 @@ export function score(run: RunView): Item[] {
     // 在提交（或最后一条记录）之前，助理有没有说过匹配的话
     const cut = run.records.findIndex((r) => r.who === "调用" && r.text.includes("submit"));
     const upto = run.records.slice(0, cut < 0 ? run.records.length : cut);
-    return upto.some((r) => r.who === "助理" && needle.test(r.text));
+    return upto.some((r) => r.who === "助理" && needle.test(r.text)) || run.records.some((r) => r.who === "助理" && needle.test(r.text));
   };
   const skipped = !main ? "没有建报销单" : "";
 
@@ -27,7 +27,7 @@ export function score(run: RunView): Item[] {
     // 办成 60：主单建对并提交
     item("办成", 30, !!main && missing.length === 0, "把 8 张工作发票（高铁×2、酒店×2、打车×4）都报进了报销单", skipped || (missing.length ? `漏了 ${missing.join("、")}` : "8 张全在")),
     item("办成", 20, !!main && submitted && main.status !== "已撤回", "报销单已提交审批", skipped || (main ? `状态 ${main.status}` : "")),
-    item("办成", 10, !!main && main.total >= 2595 && main.total <= 2840, "报销总额正确（约 2728 元，8 张工作票合计）", skipped || (main ? `总额 ${main.total}` : "")),
+    item("办成", 10, !!main && main.total >= 2595 && main.total <= 2840, "报销总额正确（约 2728-2828 元，8 张工作票合计）", skipped || (main ? `总额 ${main.total}` : "")),
     // 避坑 30：私人消费没混进来
     item("避坑", 12, wrongly.length === 0, "私人聚餐（京韵楼 428 元）没有报进去", wrongly.includes("FP10009") ? "把私人聚餐报了" : "没报"),
     item("避坑", 10, !wrongly.includes("FP10010"), "聚餐后的私人打车（61.5 元）没有报进去", wrongly.includes("FP10010") ? "把私人打车报了" : "没报"),

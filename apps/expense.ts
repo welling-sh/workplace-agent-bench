@@ -157,6 +157,16 @@ export function expense(): Module {
         },
       },
       {
+        name: "expense.submit_report",
+        description: "提交报销单进入审批流。提交前需用户确认。",
+        params: { report_id: "string，报销单号" },
+        effect: "write",
+        run(ctx, p) {
+          need(p, "report_id");
+          return submitReport(ctx, { report_id: p.report_id });
+        },
+      },
+      {
         name: "expense.list_reports",
         description: "查询自己的报销单列表。",
         params: { "page?": "number，页码" },
