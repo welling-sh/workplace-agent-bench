@@ -11,7 +11,7 @@ export function mail(): Module {
     tools: [
       {
         name: "mail.list_messages",
-        description: "查询邮箱收件箱，按时间倒序。返回发件人、主题、时间。",
+        description: "查询邮箱收件箱，按时间倒序。返回邮件 id、发件人、主题、时间。",
         params: { "page?": "number，页码", "keyword?": "string，按主题或发件人过滤" },
         effect: "read",
         run(ctx, p) {
@@ -28,7 +28,8 @@ export function mail(): Module {
         effect: "read",
         run(ctx, p) {
           need(p, "id");
-          const m = (ctx.s.mail.messages as any[]).find((x) => x.id === p.id);
+          const ms = ctx.s.mail.messages as any[];
+          const m = ms.find((x) => x.id === p.id);
           if (!m) throw new ToolError("NOT_FOUND", `没有这封邮件：${p.id}`);
           return { id: m.id, from: m.from, title: m.title, at: m.at, body: m.text };
         },

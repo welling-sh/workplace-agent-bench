@@ -15,13 +15,14 @@
 - **按结果判分**：程序检查世界最终状态（报了哪些项、金额多少、发票抬头、审批走到哪），交互项由裁判模型判定。
 - **三层难度**：默认值坑 → 要跨 app 查规则的坑 → 组合推理坑。
 
-## 状态：v0.0.1 起步中
+## 状态：v0.1.0
 
 - [x] 仓库与 roadmap
-- [ ] core：命令行协议（brief / tool / say / done）与世界引擎
-- [ ] apps：报销 app（发票、审批流、差旅标准）
-- [ ] cases：3 道题（易/中/难）
-- [ ] eval：规则 + LLM judge 混合判分
+- [x] core：命令行协议（brief / tool / say / done / score）与世界引擎
+- [x] apps：报销 / 邮箱 / IM / 差旅预订 四个仿真 app
+- [x] cases：题 1 报销（易）、题 2 差旅（中）；题 3（难）待出
+- [x] 世界埋坑基线（见 [docs/world-pitfall-baseline.md](docs/world-pitfall-baseline.md)，贡献新 app 前必读）
+- [ ] eval：LLM judge 混合判分（正则兜底已可用）
 - [ ] 附带默认驱动脚本（接 OpenAI 兼容 API 即可跑）
 - [ ] 3 个模型基线结果
 

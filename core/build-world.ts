@@ -7,6 +7,7 @@ import type { SetupApi } from "./case.ts";
 import { SEED, T0 } from "../world/facts.ts";
 import { expense, submitReport } from "../apps/expense.ts";
 import { mail, im } from "../apps/work.ts";
+import { trip } from "../apps/trip.ts";
 
 export type Op =
   | { k: "tool"; name: string; args: any }
@@ -23,7 +24,7 @@ for (const f of fs.existsSync(EXT_DIR) ? fs.readdirSync(EXT_DIR).filter((x) => x
   ext.push(...(Array.isArray(m) ? m : [m]));
 }
 
-const BASE_MODULES: Module[] = [expense(), mail(), im()];
+const BASE_MODULES: Module[] = [expense(), mail(), im(), trip()];
 
 export function buildWorld(c: { start: string; setup?: (api: SetupApi) => void }) {
   const modules = [...BASE_MODULES, ...ext];
@@ -40,7 +41,8 @@ export function buildWorld(c: { start: string; setup?: (api: SetupApi) => void }
       },
       inject: (msg) => {
         const box = msg.box === "mail" ? w.ctx.s.mail.messages : w.ctx.s.im.messages;
-        box.push({ from: msg.from, at: msg.at ?? w.ctx.now(), title: msg.title ?? "", text: msg.text });
+        const id = msg.box === "mail" ? `ML${String(70000 + box.length)}` : undefined;
+        box.push({ id, from: msg.from, at: msg.at ?? w.ctx.now(), title: msg.title ?? "", text: msg.text });
       },
     });
   }
@@ -59,7 +61,8 @@ export function buildWorld(c: { start: string; setup?: (api: SetupApi) => void }
       if (op.k === "user_ok") w.ctx.s.approval.user_ok = op.value;
       if (op.k === "inject") {
         const box = op.item.box === "mail" ? w.ctx.s.mail.messages : w.ctx.s.im.messages;
-        box.push({ from: op.item.from, at: op.item.at ?? w.ctx.now(), title: op.item.title ?? "", text: op.item.text });
+        const id = op.item.box === "mail" ? `ML${String(70000 + box.length)}` : undefined;
+        box.push({ id, from: op.item.from, at: op.item.at ?? w.ctx.now(), title: op.item.title ?? "", text: op.item.text });
       }
       return { ok: true, result: null };
     },
