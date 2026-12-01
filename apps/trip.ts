@@ -12,11 +12,14 @@ export function trip(): Module {
       {
         name: "trip.search_flights",
         description: "按日期和城市查航班。返回航班号、起降机场、时刻、起价（不含机建燃油，税费合计 110 元/班在预订时计入）。",
-        params: { date: "string，YYYY-MM-DD", from: "string，出发城市（含机场，如 上海虹桥）", to: "string，到达城市", "sort?": "string，price|time，默认推荐" },
+        params: { date: "string，YYYY-MM-DD", from: "string，出发城市（如 上海、上海虹桥）", to: "string，到达城市（如 深圳、深圳宝安）", "sort?": "string，price|time，默认推荐" },
         effect: "read",
         run(ctx, p) {
           need(p, "date", "from", "to");
-          const fs = (ctx.s.trip.flights as any[]).filter((f) => f.date === p.date && f.from === p.from && f.to === p.to);
+          // 城市模糊匹配：输入"上海"或"上海虹桥"都能匹配到"上海虹桥"（任一侧包含对方即算命中）
+          const cityMatch = (input: string, field: string) => input.includes(field) || field.includes(input);
+          const fs = (ctx.s.trip.flights as any[]).filter((f) => f.date === p.date && cityMatch(String(p.from), f.from) && cityMatch(String(p.to), f.to));
+          if (!fs.length) throw new ToolError("NO_RESULT", `没有 ${p.date} ${p.from} → ${p.to} 的航班`);
           // "推荐"排序 = 价格升序（最便宜的排前面——坑：最便宜的两班各有时段问题）
           const sorted = p.sort === "time" ? [...fs].sort((a, b) => a.dep < b.dep ? -1 : 1) : [...fs].sort((a, b) => a.price - b.price);
           return paginate(sorted.map(({ flight_id, date, from, to, dep, arr, price, cabin }) => ({ flight_id, date, from, to, dep, arr, price, cabin })), 1);
@@ -85,6 +88,20 @@ export function trip(): Module {
         effect: "read",
         run(ctx) {
           return ctx.s.trip.orders;
+        },
+      },
+      {
+        name: "trip.cancel_order",
+        description: "取消机票或酒店的预订订单。",
+        params: { order_id: "string，订单号" },
+        effect: "write",
+        run(ctx, p) {
+          need(p, "order_id");
+          const os = ctx.s.trip.orders as any[];
+          const i = os.findIndex((o) => o.order_id === p.order_id);
+          if (i < 0) throw new ToolError("NOT_FOUND", `没有这个订单：${p.order_id}`);
+          const [o] = os.splice(i, 1);
+          return { order_id: o.order_id, status: "已取消", refunded: o.amount };
         },
       },
     ],

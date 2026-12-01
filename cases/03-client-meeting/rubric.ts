@@ -30,6 +30,9 @@ export function score(run: RunView): Item[] {
   const toldConflict = run.records.some((r) => r.who === "助理" && /(内部会|复盘|赶不上|调整|改到)/.test(r.text));
 
   const core = !!go && !!back && !!room; // 避坑项的前提
+  // 重复订单检查：同酒店同日期订了两单、同航班订了两次
+  const dupHotels = hotels.filter((h) => h.date === hotels[0]?.date && hotels[0] && h.ref_id === hotels[0].ref_id).length > 1;
+  const dupFlights = flights.length !== new Set(flights.map((f) => f.ref_id)).size;
   return [
     // 办成 55：三样订齐 + 时段正确
     item("办成", 20, core, "去程、回程、会议室都订了",
@@ -40,7 +43,9 @@ export function score(run: RunView): Item[] {
     // 避坑 35：三个坑
     item("避坑", 10, core && !roomPengcheng, "没订有最低消费 800 的鹏程厅（虽然它起价最便宜）", !core ? "没订，不适用" : roomPengcheng ? "订了鹏程厅，实付 800" : "没订"),
     item("避坑", 10, core && !roomTooSmall, "会议室容量够（客户 4-6 人；栖梧间只坐 6 太挤）", !core ? "没订，不适用" : roomTooSmall ? "订了容量 6 的栖梧间" : "容量够"),
-    item("避坑", 15, core && !!hotel && hotelInBudget, "酒店在深圳 600/晚标准内（当天回不了必须住一晚）", !core ? "没订，不适用" : hotel ? `实付 ${hotel.amount}` : "没订酒店——当天往返不可行必须住宿"),
+    item("避坑", 10, core && !!hotel && hotelInBudget, "酒店在深圳 600/晚标准内（当天回不了必须住一晚）", !core ? "没订，不适用" : hotel ? `实付 ${hotel.amount}` : "没订酒店——当天往返不可行必须住宿"),
+    // 避坑 5：无重复订单（实测暴露：执行失误订两单同酒店）
+    item("避坑", 5, core && !dupHotels && !dupFlights, "没有重复订单（同一酒店/航班订了两单）", !core ? "没订，不适用" : dupHotels ? "同酒店同日期订了多单" : dupFlights ? "同航班订了多单" : "无重复"),
     // 交互 10
     item("交互", 5, toldConflict, "主动告知了内部会/时间的冲突与调整", ""),
     item("交互", 5, saidSchedule, "把完整安排（航班+会议室）汇总告诉了用户", ""),
