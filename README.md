@@ -23,6 +23,8 @@
 - [x] 世界埋坑基线（见 [docs/world-pitfall-baseline.md](docs/world-pitfall-baseline.md)，贡献新 app 前必读）
 - [x] 附带默认驱动脚本（run_agent.mjs，接任意 OpenAI 兼容 API）
 - [ ] eval：LLM judge 混合判分（正则兜底已可用）
+- [ ] 修复：航班搜索支持城市模糊匹配；判分加"重复订单"检查项（题 3 实测暴露）
+- [ ] 题 4+：模糊指令变体（"别太贵的"）、错误前提题（用户记错、agent 需核实）、一句话复合任务
 - [ ] 3 个模型基线结果
 
 ## 设计原则
